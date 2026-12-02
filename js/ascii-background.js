@@ -65,61 +65,86 @@
   function getHeroSunflowerSpecs(deviceTier) {
     if (deviceTier === 'mobile') {
       return [
-        // Background blooms
-        { x: 0.14, y: 0.21, r: 0.17, layer: 0, seed: 101, curve: -0.18, openAt: 0.4 },
-        { x: 0.86, y: 0.19, r: 0.18, layer: 0, seed: 102, curve: 0.18, openAt: 0.9 },
-        { x: 0.52, y: 0.80, r: 0.16, layer: 0, seed: 103, curve: 0.06, openAt: 1.5 },
-        // Midground framing
-        { x: 0.07, y: 0.57, r: 0.20, layer: 1, seed: 201, curve: -0.16, openAt: 0.7 },
-        { x: 0.93, y: 0.54, r: 0.21, layer: 1, seed: 202, curve: 0.17, openAt: 1.3 },
-        { x: 0.26, y: 0.84, r: 0.20, layer: 1, seed: 203, curve: -0.10, openAt: 2.0 },
-        // Foreground lush blooms
-        { x: 0.78, y: 0.82, r: 0.23, layer: 2, seed: 301, curve: 0.14, openAt: 0.2 },
-        { x: 0.12, y: 0.92, r: 0.22, layer: 2, seed: 302, curve: -0.12, openAt: 2.5 }
+        // Layer 0: Distant golden canopy & lower meadow blooms (5)
+        { x: 0.14, y: 0.18, r: 0.16, layer: 0, seed: 101, curve: -0.18, openAt: 0.4 },
+        { x: 0.48, y: 0.13, r: 0.14, layer: 0, seed: 104, curve: 0.04, openAt: 1.2 },
+        { x: 0.86, y: 0.17, r: 0.17, layer: 0, seed: 102, curve: 0.18, openAt: 0.8 },
+        { x: 0.34, y: 0.74, r: 0.15, layer: 0, seed: 105, curve: -0.07, openAt: 1.9 },
+        { x: 0.66, y: 0.75, r: 0.16, layer: 0, seed: 103, curve: 0.08, openAt: 1.5 },
+        // Layer 1: Midground framing blooms (5)
+        { x: 0.06, y: 0.36, r: 0.18, layer: 1, seed: 204, curve: -0.18, openAt: 1.1 },
+        { x: 0.94, y: 0.34, r: 0.18, layer: 1, seed: 205, curve: 0.18, openAt: 1.6 },
+        { x: 0.08, y: 0.63, r: 0.19, layer: 1, seed: 201, curve: -0.15, openAt: 0.7 },
+        { x: 0.92, y: 0.61, r: 0.20, layer: 1, seed: 202, curve: 0.16, openAt: 1.3 },
+        { x: 0.50, y: 0.84, r: 0.19, layer: 1, seed: 203, curve: 0.03, openAt: 2.1 },
+        // Layer 2: Foreground lush blooms (4)
+        { x: 0.12, y: 0.90, r: 0.22, layer: 2, seed: 302, curve: -0.13, openAt: 2.4 },
+        { x: 0.31, y: 0.92, r: 0.20, layer: 2, seed: 303, curve: -0.06, openAt: 0.9 },
+        { x: 0.72, y: 0.90, r: 0.21, layer: 2, seed: 304, curve: 0.09, openAt: 1.8 },
+        { x: 0.88, y: 0.83, r: 0.22, layer: 2, seed: 301, curve: 0.15, openAt: 0.2 }
       ];
     }
 
     if (deviceTier === 'tablet') {
       return [
-        // Background
-        { x: 0.16, y: 0.21, r: 0.14, layer: 0, seed: 111, curve: -0.16, openAt: 0.5 },
-        { x: 0.49, y: 0.15, r: 0.12, layer: 0, seed: 112, curve: 0.04, openAt: 1.4 },
-        { x: 0.84, y: 0.19, r: 0.15, layer: 0, seed: 113, curve: 0.16, openAt: 0.9 },
-        { x: 0.37, y: 0.79, r: 0.14, layer: 0, seed: 114, curve: -0.08, openAt: 2.2 },
-        // Midground
-        { x: 0.07, y: 0.45, r: 0.18, layer: 1, seed: 211, curve: -0.18, openAt: 0.3 },
-        { x: 0.93, y: 0.43, r: 0.18, layer: 1, seed: 212, curve: 0.18, openAt: 0.8 },
-        { x: 0.22, y: 0.76, r: 0.17, layer: 1, seed: 213, curve: -0.12, openAt: 1.7 },
-        { x: 0.78, y: 0.75, r: 0.18, layer: 1, seed: 214, curve: 0.13, openAt: 2.1 },
-        // Foreground
-        { x: 0.07, y: 0.84, r: 0.21, layer: 2, seed: 311, curve: -0.15, openAt: 0.1 },
-        { x: 0.56, y: 0.88, r: 0.19, layer: 2, seed: 312, curve: 0.07, openAt: 2.6 },
-        { x: 0.92, y: 0.84, r: 0.22, layer: 2, seed: 313, curve: 0.15, openAt: 1.2 }
+        // Layer 0: Distant golden blooms (7)
+        { x: 0.13, y: 0.18, r: 0.135, layer: 0, seed: 111, curve: -0.16, openAt: 0.5 },
+        { x: 0.31, y: 0.13, r: 0.120, layer: 0, seed: 115, curve: -0.08, openAt: 1.6 },
+        { x: 0.50, y: 0.12, r: 0.125, layer: 0, seed: 112, curve: 0.03, openAt: 1.1 },
+        { x: 0.69, y: 0.14, r: 0.120, layer: 0, seed: 116, curve: 0.09, openAt: 2.0 },
+        { x: 0.87, y: 0.18, r: 0.140, layer: 0, seed: 113, curve: 0.16, openAt: 0.9 },
+        { x: 0.36, y: 0.76, r: 0.140, layer: 0, seed: 114, curve: -0.08, openAt: 2.2 },
+        { x: 0.64, y: 0.75, r: 0.140, layer: 0, seed: 117, curve: 0.08, openAt: 2.5 },
+        // Layer 1: Midground lush framing blooms (7)
+        { x: 0.06, y: 0.34, r: 0.170, layer: 1, seed: 211, curve: -0.18, openAt: 0.3 },
+        { x: 0.15, y: 0.59, r: 0.160, layer: 1, seed: 215, curve: -0.14, openAt: 1.4 },
+        { x: 0.25, y: 0.78, r: 0.165, layer: 1, seed: 213, curve: -0.10, openAt: 1.8 },
+        { x: 0.50, y: 0.81, r: 0.160, layer: 1, seed: 216, curve: 0.02, openAt: 2.4 },
+        { x: 0.75, y: 0.77, r: 0.170, layer: 1, seed: 214, curve: 0.12, openAt: 2.0 },
+        { x: 0.86, y: 0.58, r: 0.165, layer: 1, seed: 217, curve: 0.15, openAt: 1.2 },
+        { x: 0.94, y: 0.33, r: 0.175, layer: 1, seed: 212, curve: 0.18, openAt: 0.7 },
+        // Layer 2: Foreground richly detailed blooms (5)
+        { x: 0.06, y: 0.83, r: 0.205, layer: 2, seed: 311, curve: -0.15, openAt: 0.1 },
+        { x: 0.23, y: 0.91, r: 0.190, layer: 2, seed: 314, curve: -0.08, openAt: 1.5 },
+        { x: 0.46, y: 0.91, r: 0.185, layer: 2, seed: 312, curve: 0.04, openAt: 2.6 },
+        { x: 0.74, y: 0.90, r: 0.195, layer: 2, seed: 315, curve: 0.10, openAt: 0.9 },
+        { x: 0.93, y: 0.82, r: 0.210, layer: 2, seed: 313, curve: 0.15, openAt: 1.2 }
       ];
     }
 
-    // Desktop – Lush, cinematic 3-layer garden framing the central hero greeting
+    // Desktop – Abundant, lush 3-layer sunflower garden (26 blooms) framing the central greeting
     return [
-      // Layer 0: Distant golden blooms
-      { x: 0.18, y: 0.22, r: 0.135, layer: 0, seed: 121, curve: -0.14, openAt: 0.5 },
-      { x: 0.38, y: 0.14, r: 0.115, layer: 0, seed: 122, curve: -0.06, openAt: 1.8 },
-      { x: 0.64, y: 0.16, r: 0.120, layer: 0, seed: 123, curve: 0.07, openAt: 1.3 },
-      { x: 0.83, y: 0.21, r: 0.140, layer: 0, seed: 124, curve: 0.14, openAt: 0.7 },
-      { x: 0.48, y: 0.78, r: 0.135, layer: 0, seed: 125, curve: 0.04, openAt: 2.4 },
+      // Layer 0: Distant golden canopy & horizon blooms (10)
+      { x: 0.09, y: 0.16, r: 0.125, layer: 0, seed: 126, curve: -0.16, openAt: 0.8 },
+      { x: 0.20, y: 0.20, r: 0.135, layer: 0, seed: 121, curve: -0.12, openAt: 0.4 },
+      { x: 0.33, y: 0.12, r: 0.115, layer: 0, seed: 122, curve: -0.07, openAt: 1.6 },
+      { x: 0.46, y: 0.11, r: 0.110, layer: 0, seed: 127, curve: -0.02, openAt: 2.1 },
+      { x: 0.58, y: 0.13, r: 0.115, layer: 0, seed: 123, curve: 0.05, openAt: 1.3 },
+      { x: 0.71, y: 0.15, r: 0.125, layer: 0, seed: 128, curve: 0.10, openAt: 1.9 },
+      { x: 0.84, y: 0.19, r: 0.135, layer: 0, seed: 124, curve: 0.14, openAt: 0.7 },
+      { x: 0.94, y: 0.16, r: 0.125, layer: 0, seed: 129, curve: 0.17, openAt: 1.1 },
+      { x: 0.38, y: 0.75, r: 0.130, layer: 0, seed: 130, curve: -0.06, openAt: 2.5 },
+      { x: 0.60, y: 0.74, r: 0.130, layer: 0, seed: 125, curve: 0.05, openAt: 2.3 },
 
-      // Layer 1: Midground lush framing blooms
-      { x: 0.08, y: 0.35, r: 0.175, layer: 1, seed: 221, curve: -0.18, openAt: 0.3 },
-      { x: 0.23, y: 0.69, r: 0.170, layer: 1, seed: 222, curve: -0.10, openAt: 1.5 },
-      { x: 0.77, y: 0.68, r: 0.175, layer: 1, seed: 223, curve: 0.11, openAt: 1.9 },
-      { x: 0.92, y: 0.36, r: 0.180, layer: 1, seed: 224, curve: 0.18, openAt: 0.6 },
-      { x: 0.63, y: 0.83, r: 0.165, layer: 1, seed: 225, curve: 0.08, openAt: 2.8 },
+      // Layer 1: Midground lush framing blooms (9)
+      { x: 0.06, y: 0.32, r: 0.170, layer: 1, seed: 221, curve: -0.18, openAt: 0.3 },
+      { x: 0.15, y: 0.48, r: 0.155, layer: 1, seed: 226, curve: -0.15, openAt: 1.2 },
+      { x: 0.09, y: 0.62, r: 0.165, layer: 1, seed: 227, curve: -0.14, openAt: 1.7 },
+      { x: 0.25, y: 0.70, r: 0.165, layer: 1, seed: 222, curve: -0.10, openAt: 1.5 },
+      { x: 0.49, y: 0.79, r: 0.155, layer: 1, seed: 228, curve: 0.01, openAt: 2.6 },
+      { x: 0.74, y: 0.69, r: 0.170, layer: 1, seed: 223, curve: 0.11, openAt: 1.9 },
+      { x: 0.90, y: 0.61, r: 0.165, layer: 1, seed: 229, curve: 0.15, openAt: 1.4 },
+      { x: 0.85, y: 0.47, r: 0.155, layer: 1, seed: 230, curve: 0.14, openAt: 1.0 },
+      { x: 0.94, y: 0.33, r: 0.175, layer: 1, seed: 224, curve: 0.18, openAt: 0.6 },
 
-      // Layer 2: Foreground richly detailed close-up blooms
-      { x: 0.05, y: 0.74, r: 0.215, layer: 2, seed: 321, curve: -0.15, openAt: 0.0 },
-      { x: 0.17, y: 0.89, r: 0.195, layer: 2, seed: 322, curve: -0.08, openAt: 1.1 },
-      { x: 0.35, y: 0.88, r: 0.185, layer: 2, seed: 323, curve: -0.04, openAt: 2.2 },
-      { x: 0.83, y: 0.88, r: 0.200, layer: 2, seed: 324, curve: 0.10, openAt: 0.9 },
-      { x: 0.95, y: 0.73, r: 0.220, layer: 2, seed: 325, curve: 0.16, openAt: 0.2 }
+      // Layer 2: Foreground richly detailed close-up blooms (7)
+      { x: 0.04, y: 0.76, r: 0.210, layer: 2, seed: 321, curve: -0.15, openAt: 0.0 },
+      { x: 0.15, y: 0.89, r: 0.195, layer: 2, seed: 322, curve: -0.09, openAt: 1.1 },
+      { x: 0.30, y: 0.89, r: 0.185, layer: 2, seed: 323, curve: -0.05, openAt: 2.0 },
+      { x: 0.47, y: 0.92, r: 0.180, layer: 2, seed: 326, curve: -0.01, openAt: 2.8 },
+      { x: 0.66, y: 0.90, r: 0.185, layer: 2, seed: 327, curve: 0.06, openAt: 2.2 },
+      { x: 0.83, y: 0.88, r: 0.195, layer: 2, seed: 324, curve: 0.11, openAt: 0.9 },
+      { x: 0.96, y: 0.75, r: 0.215, layer: 2, seed: 325, curve: 0.16, openAt: 0.2 }
     ];
   }
 
