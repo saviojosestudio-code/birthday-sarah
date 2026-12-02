@@ -1,0 +1,1017 @@
+/* ==========================================================================
+   Sarah's Birthday – Magical Animated ASCII Sunflower Garden
+   Global Design System, Typography, Responsive Layouts & Transitions
+   ========================================================================== */
+
+:root {
+  /* Core Palette – Pure Black Canvas & Adaptive Golden Tones */
+  --bg-obsidian: #000000;
+  --bg-forest-deep: #000000;
+  --bg-forest-mid: #000000;
+  --bg-forest-soft: #000000;
+  --bg-dusk-gold: #000000;
+
+  /* Adaptive Golden Palette */
+  --gold-sunflower: #eab326;
+  --gold-amber: #c9821a;
+  --gold-champagne: #e8cfa0;
+  --gold-champagne-soft: #d7bc89;
+  --gold-radiant: #f8dd94;
+  --ivory-warm: #f6efe2;
+  --ivory-muted: rgba(246, 239, 226, 0.78);
+
+  /* Subtle Strokes & Glows */
+  --gold-hairline: rgba(232, 207, 160, 0.24);
+  --gold-glow-soft: rgba(234, 179, 38, 0.22);
+  --gold-glow-text: rgba(248, 221, 148, 0.32);
+
+  /* Section-Matched Typography Palettes (High Contrast on #000) */
+  --hero-text: #f5e4bc;
+  --hero-accent: #ffd866;
+  --hero-accent-glow: rgba(255, 216, 102, 0.36);
+
+  --message-text: #f9ecef;
+  --message-accent: #ff9ab2;
+  --message-accent-glow: rgba(255, 118, 152, 0.34);
+  --message-signature: #f4c2ce;
+  --message-ornament: #f29eb0;
+  --message-hairline: rgba(242, 132, 158, 0.36);
+
+  --gallery-frame-border: rgba(206, 224, 250, 0.16);
+
+  --ending-text: #fceef3;
+  --ending-accent-pink: #ffb4c8;
+  --ending-accent-pink-glow: rgba(249, 168, 194, 0.34);
+  --ending-accent-gold: #ffe09c;
+  --ending-accent-gold-glow: rgba(245, 212, 120, 0.32);
+
+  /* Unified Single Typography – JetBrains Mono Only */
+  --font-primary: "JetBrains Mono", monospace;
+  --text-primary: #f6efe2;
+  --text-shadow-clean: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 28px rgba(0, 0, 0, 0.85);
+
+  /* Motion Curves */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* Dynamic Scroll-Driven State (updated smoothly by parallax.js) */
+  --hero-fade: 0;
+  --message-presence: 0;
+  --gallery-presence: 0;
+  --ending-presence: 0;
+}
+
+/* ==========================================================================
+   Reset & Base Foundation
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-forest-deep);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--bg-forest-deep);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-primary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  font-family: var(--font-primary);
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 1.5px solid var(--gold-radiant);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Fixed Canvas & Atmospheric Transition Backdrop
+   ========================================================================== */
+
+.garden-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.atmosphere-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 86% 74% at 50% 46%,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0.14) 70%,
+      rgba(0, 0, 0, 0.34) 100%
+    );
+  transition: opacity 0.6s var(--ease-gentle);
+}
+
+.experience {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.section {
+  position: relative;
+  width: 100%;
+}
+
+/* ==========================================================================
+   Section 1: Hero – Magical ASCII Sunflower Garden
+   ========================================================================== */
+
+.section-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+  isolation: isolate;
+}
+
+/* Balanced radial readability veil behind the central greeting */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 36% at 50% 48%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(0, 0, 0, 0) 82%
+  );
+  opacity: calc(1 - var(--hero-fade) * 0.65);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: min(920px, 90vw);
+  margin-top: -2vh;
+  will-change: transform, opacity;
+  opacity: calc(1 - var(--hero-fade) * 0.95);
+}
+
+.hero-greeting {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.3vw, 3.1rem);
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  color: var(--hero-text);
+  text-shadow:
+    0 2px 20px rgba(0, 0, 0, 0.96),
+    0 0 30px rgba(0, 0, 0, 0.85);
+  text-wrap: balance;
+}
+
+/* Letter-by-letter animation tokens created by animations.js */
+.hero-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero-word--highlight .hero-char {
+  color: var(--hero-accent);
+  font-weight: 500;
+  text-shadow:
+    0 2px 20px rgba(0, 0, 0, 0.96),
+    0 0 28px var(--hero-accent-glow);
+}
+
+.hero-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(2px);
+  transition:
+    opacity 0.85s var(--ease-cinematic),
+    transform 0.95s var(--ease-cinematic),
+    filter 0.85s var(--ease-cinematic);
+  will-change: opacity, transform;
+}
+
+.hero-char.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Subtle Animated Scroll Indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: clamp(1.5rem, 4.5vh, 3rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  opacity: 0;
+  transition:
+    opacity 1.1s var(--ease-cinematic),
+    transform 0.6s var(--ease-gentle);
+}
+
+.scroll-indicator.is-visible {
+  opacity: calc(0.78 * (1 - var(--hero-fade) * 1.6));
+}
+
+.scroll-indicator:hover {
+  opacity: 1;
+}
+
+.scroll-indicator__label {
+  font-family: var(--font-primary);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-shadow: var(--text-shadow-clean);
+}
+
+.scroll-indicator__line {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(
+    to bottom,
+    rgba(232, 207, 160, 0.55),
+    rgba(232, 207, 160, 0.06)
+  );
+  overflow: hidden;
+}
+
+.scroll-indicator__line::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  background: linear-gradient(
+    to bottom,
+    rgba(248, 221, 148, 0),
+    var(--gold-radiant)
+  );
+  animation: scrollPulse 2.4s var(--ease-cinematic) infinite;
+}
+
+@keyframes scrollPulse {
+  0% {
+    top: -60%;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    top: 120%;
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Section 2: Main Birthday Message – Personal Storytelling
+   ========================================================================== */
+
+.section-message {
+  min-height: 110vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(7rem, 16vh, 13rem) clamp(1.5rem, 6vw, 4rem) clamp(6rem, 14vh, 11rem);
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.72) 16%,
+    rgba(0, 0, 0, 0.85) 52%,
+    rgba(0, 0, 0, 0.94) 100%
+  );
+}
+
+.section-transition-veil {
+  position: absolute;
+  top: -22vh;
+  left: 0;
+  right: 0;
+  height: 28vh;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.45) 55%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+}
+
+/* Animated ASCII Feminine Eyes Background (Sticky-Centered within Section 2) */
+.message-eyes-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 14%,
+    #000 26%,
+    #000 76%,
+    rgba(0, 0, 0, 0.85) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 14%,
+    #000 26%,
+    #000 76%,
+    rgba(0, 0, 0, 0.85) 88%,
+    transparent 100%
+  );
+}
+
+.message-eyes-canvas {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: block;
+  pointer-events: none;
+}
+
+.message-eyes-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 64% 48% at 50% 50%,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.12) 58%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.message-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.message-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  margin-bottom: clamp(2.8rem, 6vh, 4.5rem);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 1.1s var(--ease-cinematic),
+    transform 1.1s var(--ease-cinematic);
+}
+
+.message-ornament.is-visible {
+  opacity: 0.78;
+  transform: translateY(0);
+}
+
+.message-ornament__line {
+  width: clamp(36px, 8vw, 72px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--message-hairline),
+    transparent
+  );
+}
+
+.message-ornament__glyph {
+  font-family: var(--font-primary);
+  font-size: 0.95rem;
+  color: var(--message-ornament);
+  text-shadow: 0 0 14px var(--message-accent-glow);
+}
+
+.birthday-letter {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.65rem, 3.6vh, 2.65rem);
+}
+
+.letter-line {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 1.75vw, 1.48rem);
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: var(--message-text);
+  text-shadow: var(--text-shadow-clean);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 1.05s var(--ease-cinematic),
+    transform 1.15s var(--ease-cinematic);
+  will-change: opacity, transform;
+}
+
+.letter-line.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-line--signature {
+  margin-top: clamp(0.75rem, 2vh, 1.5rem);
+  font-style: normal;
+  color: var(--message-signature);
+}
+
+.letter-highlight {
+  color: var(--message-accent);
+  font-weight: 500;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.95),
+    0 0 22px var(--message-accent-glow);
+}
+
+/* ==========================================================================
+   Section 3: Pictures – Asymmetric Masonry Gallery
+   ========================================================================== */
+
+.section-gallery {
+  padding: clamp(5rem, 12vh, 10rem) clamp(1.25rem, 5vw, 4.5rem) clamp(7rem, 15vh, 12rem);
+  isolation: isolate;
+  background: #000;
+}
+
+.gallery-bg-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 10%,
+    #000 20%,
+    #000 82%,
+    rgba(0, 0, 0, 0.85) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 10%,
+    #000 20%,
+    #000 82%,
+    rgba(0, 0, 0, 0.85) 92%,
+    transparent 100%
+  );
+}
+
+.gallery-bg-canvas {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: block;
+  pointer-events: none;
+}
+
+.gallery-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Asymmetric 12-Column Editorial Grid with Dense Packing (No Fixed Count) */
+.masonry-gallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 28px;
+  grid-auto-flow: dense;
+  gap: clamp(1.1rem, 2.2vw, 2rem);
+  align-items: stretch;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  background-color: #080808;
+  border: 1px solid var(--gallery-frame-border);
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.95s var(--ease-cinematic),
+    transform 1.05s var(--ease-cinematic);
+  will-change: opacity, transform;
+}
+
+.gallery-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Asymmetric Rhythm Variants */
+.gallery-item--tall {
+  grid-column: span 4;
+  grid-row: span 11;
+}
+
+.gallery-item--portrait {
+  grid-column: span 4;
+  grid-row: span 9;
+}
+
+.gallery-item--wide {
+  grid-column: span 8;
+  grid-row: span 8;
+}
+
+.gallery-item--landscape {
+  grid-column: span 6;
+  grid-row: span 7;
+}
+
+.gallery-item--square {
+  grid-column: span 4;
+  grid-row: span 7;
+}
+
+.gallery-item--feature {
+  grid-column: span 5;
+  grid-row: span 10;
+}
+
+.gallery-item--editorial {
+  grid-column: span 7;
+  grid-row: span 9;
+}
+
+/* Static Photo Presentation – Subtle Hover Scale & Brightness Only */
+.gallery-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.95);
+  transform: scale(1);
+  transition:
+    transform 0.85s var(--ease-cinematic),
+    filter 0.75s var(--ease-gentle);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-item:hover .gallery-photo {
+    transform: scale(1.035);
+    filter: brightness(1.06);
+  }
+}
+
+/* ==========================================================================
+   Section 4: Final Birthday Message – Minimal Emotional Ending
+   ========================================================================== */
+
+.section-ending {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4rem, 10vh, 8rem) clamp(1.5rem, 6vw, 4rem);
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #000;
+  cursor: default;
+}
+
+.ending-bouquet-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
+.ending-top-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14vh;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.ending-container {
+  position: relative;
+  z-index: 2;
+  max-width: min(820px, 90vw);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ending-container::before {
+  content: "";
+  position: absolute;
+  inset: -18% -14%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 62% at 50% 50%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.42) 52%,
+    rgba(0, 0, 0, 0) 84%
+  );
+}
+
+.final-message {
+  font-family: var(--font-primary);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 2.75vw, 2.35rem);
+  line-height: 1.52;
+  letter-spacing: 0.01em;
+  color: var(--ending-text);
+  text-shadow: var(--text-shadow-clean);
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 1.8s var(--ease-cinematic),
+    transform 1.8s var(--ease-cinematic);
+  text-wrap: balance;
+}
+
+.final-highlight {
+  color: var(--ending-accent-pink);
+  font-weight: 500;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.96),
+    0 0 26px var(--ending-accent-pink-glow);
+}
+
+.final-highlight--gold {
+  color: var(--ending-accent-gold);
+  font-weight: 500;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.96),
+    0 0 26px var(--ending-accent-gold-glow);
+}
+
+.final-message.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Unobtrusive Background Music Control
+   ========================================================================== */
+
+.music-control {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.music-notice {
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.88);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition:
+    opacity 0.4s var(--ease-gentle),
+    transform 0.4s var(--ease-gentle);
+  max-width: min(280px, 68vw);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-notice.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.music-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold-champagne);
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(232, 207, 160, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  transition:
+    border-color 0.35s var(--ease-gentle),
+    background-color 0.35s var(--ease-gentle),
+    transform 0.35s var(--ease-gentle),
+    box-shadow 0.35s var(--ease-gentle);
+}
+
+.music-toggle:hover {
+  border-color: rgba(248, 221, 148, 0.65);
+  background: rgba(14, 14, 14, 0.82);
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(234, 179, 38, 0.22);
+}
+
+.music-toggle .music-bars {
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 14px;
+}
+
+.music-toggle .music-bar {
+  width: 2px;
+  height: 6px;
+  background-color: var(--gold-radiant);
+  border-radius: 2px;
+  animation: musicWave 1.1s ease-in-out infinite;
+}
+
+.music-toggle .music-bar:nth-child(2) {
+  animation-delay: 0.22s;
+  height: 12px;
+}
+
+.music-toggle .music-bar:nth-child(3) {
+  animation-delay: 0.44s;
+  height: 8px;
+}
+
+.music-toggle.is-playing {
+  border-color: rgba(248, 221, 148, 0.62);
+  box-shadow: 0 0 22px rgba(234, 179, 38, 0.24);
+}
+
+.music-toggle.is-playing .music-icon--muted {
+  display: none;
+}
+
+.music-toggle.is-playing .music-bars {
+  display: flex;
+}
+
+@keyframes musicWave {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints – Tablet & Mobile
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .masonry-gallery {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: 26px;
+    gap: 1.25rem;
+  }
+
+  .gallery-item--tall {
+    grid-column: span 4;
+    grid-row: span 10;
+  }
+
+  .gallery-item--portrait,
+  .gallery-item--feature {
+    grid-column: span 4;
+    grid-row: span 8;
+  }
+
+  .gallery-item--wide,
+  .gallery-item--editorial {
+    grid-column: span 8;
+    grid-row: span 8;
+  }
+
+  .gallery-item--landscape {
+    grid-column: span 4;
+    grid-row: span 6;
+  }
+
+  .gallery-item--square {
+    grid-column: span 4;
+    grid-row: span 7;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-vignette {
+    background: radial-gradient(
+      ellipse 88% 42% at 50% 48%,
+      rgba(0, 0, 0, 0.8) 0%,
+      rgba(0, 0, 0, 0.5) 55%,
+      rgba(0, 0, 0, 0) 88%
+    );
+  }
+
+  .hero-greeting {
+    font-size: clamp(1.35rem, 6vw, 1.95rem);
+    line-height: 1.4;
+  }
+
+  .section-message {
+    padding: 6.5rem 1.35rem 5.5rem;
+  }
+
+  .letter-line {
+    font-size: clamp(0.95rem, 4vw, 1.18rem);
+    line-height: 1.72;
+  }
+
+  .section-gallery {
+    padding: 4.5rem 1rem 6rem;
+  }
+
+  .masonry-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 22px;
+    gap: 0.9rem;
+  }
+
+  .gallery-item--tall {
+    grid-column: span 1;
+    grid-row: span 10;
+  }
+
+  .gallery-item--portrait,
+  .gallery-item--feature {
+    grid-column: span 1;
+    grid-row: span 8;
+  }
+
+  .gallery-item--square {
+    grid-column: span 1;
+    grid-row: span 7;
+  }
+
+  .gallery-item--landscape {
+    grid-column: span 2;
+    grid-row: span 8;
+  }
+
+  .gallery-item--wide,
+  .gallery-item--editorial {
+    grid-column: span 2;
+    grid-row: span 9;
+  }
+
+  .final-message {
+    font-size: clamp(1.1rem, 5vw, 1.65rem);
+  }
+
+  .music-toggle {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-char,
+  .letter-line,
+  .gallery-item,
+  .final-message,
+  .message-ornament,
+  .scroll-indicator {
+    transition: opacity 0.35s ease !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .hero-char,
+  .letter-line,
+  .gallery-item,
+  .final-message,
+  .message-ornament,
+  .scroll-indicator {
+    opacity: 1;
+  }
+
+  .scroll-indicator__line::after,
+  .music-toggle .music-bar {
+    animation: none !important;
+  }
+
+  .gallery-photo {
+    transition: filter 0.3s ease;
+    transform: none !important;
+  }
+}

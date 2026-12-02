@@ -1,0 +1,21 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1040" width="720" height="1040" role="img" aria-label="Placeholder memory 04">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13211a"/>
+      <stop offset="100%" stop-color="#060c09"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e5c16c" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#e5c16c" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#e5c16c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="1040" fill="url(#bg)"/>
+  <circle cx="220" cy="300" r="345" fill="url(#glow)"/>
+  <g stroke="#e5c16c" stroke-opacity="0.18" fill="none" stroke-width="1">
+    <circle cx="360" cy="520" r="136"/>
+    <circle cx="360" cy="520" r="194" stroke-dasharray="3 7"/>
+  </g>
+  <text x="50%" y="514" text-anchor="middle" fill="#e5c16c" fill-opacity="0.72" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="6">04</text>
+  <text x="50%" y="546" text-anchor="middle" fill="#e8d8b0" fill-opacity="0.42" font-family="system-ui, -apple-system, sans-serif" font-size="12" letter-spacing="3.5">REPLACE WITH PHOTO</text>
+</svg>

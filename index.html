@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A magical animated ASCII sunflower garden dedicated to Sarah.">
+  <meta name="theme-color" content="#000000">
+  <title>Happy Birthday, Sarah</title>
+
+  <!-- Single Unified Typography: JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Continuous Full-Viewport ASCII Sunflower, Firefly & Starfield Canvas -->
+  <canvas id="sunflower-canvas" class="garden-canvas" aria-hidden="true"></canvas>
+
+  <!-- Atmospheric Lighting & Seamless Section Transition Veil -->
+  <div id="atmosphere-layer" class="atmosphere-layer" aria-hidden="true"></div>
+
+  <!-- Main Continuous 4-Section Experience -->
+  <main id="experience" class="experience">
+    <!-- Section 1: Hero – Magical ASCII Sunflower Garden -->
+    <section id="hero" class="section section-hero" aria-label="Birthday Greeting">
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-content" data-parallax-layer="hero-text">
+        <h1
+          id="hero-greeting"
+          class="hero-greeting"
+          data-greeting="You make the world a little brighter. Happy Birthday, Sarah!"
+        >
+          You make the world a little brighter. Happy Birthday, Sarah!
+        </h1>
+      </div>
+    </section>
+
+    <!-- Section 2: Main Birthday Message – Personal Storytelling -->
+    <section id="message" class="section section-message" aria-label="Birthday Message">
+      <div class="section-transition-veil" aria-hidden="true"></div>
+
+      <!-- Multilingual Love Heart Background for Section 2 -->
+      <div class="message-eyes-backdrop" aria-hidden="true">
+        <canvas id="message-bg-canvas" class="message-eyes-canvas"></canvas>
+        <div class="message-eyes-veil"></div>
+      </div>
+
+      <div class="message-container">
+        <div class="message-ornament" aria-hidden="true">
+          <span class="message-ornament__line"></span>
+          <span class="message-ornament__glyph">*</span>
+          <span class="message-ornament__line"></span>
+        </div>
+
+        <article id="birthday-letter" class="birthday-letter" aria-label="Personal birthday letter">
+          <!-- Populated dynamically from BIRTHDAY_CONTENT in js/main.js -->
+          <noscript>
+            <p class="letter-line is-visible">I may not always find the right words to express how much you mean to me, but I hope you know how special you are.</p>
+            <p class="letter-line is-visible">Your smile, your laughter, and all the little things that make you who you are bring so much happiness. I'm truly grateful to have you in my life.</p>
+            <p class="letter-line is-visible">I hope this year brings you endless happiness, beautiful memories, and everything your heart wishes for. Never stop dreaming, and never lose that beautiful smile.</p>
+            <p class="letter-line is-visible">Happy Birthday!</p>
+            <p class="letter-line letter-line--signature is-visible">The world is a little brighter with you in it, and I'm glad to have you in my life.</p>
+          </noscript>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Pictures – Asymmetric Masonry Gallery -->
+    <section id="pictures" class="section section-gallery" aria-label="Photographs">
+      <!-- Original Animated ASCII Starlit Meadow & Fireflies Background -->
+      <div class="gallery-bg-backdrop" aria-hidden="true">
+        <canvas id="gallery-bg-canvas" class="gallery-bg-canvas"></canvas>
+      </div>
+
+      <div class="gallery-container">
+        <div
+          id="masonry-gallery"
+          class="masonry-gallery"
+          role="list"
+          aria-label="Gallery of photographs"
+        >
+          <!-- Dynamically rendered from GALLERY_PHOTOS in js/gallery.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Final Birthday Message – Minimal Emotional Ending -->
+    <section id="ending" class="section section-ending" aria-label="Final Birthday Message">
+      <canvas id="screen" class="ending-bouquet-canvas" aria-hidden="true"></canvas>
+      <div class="ending-top-fade" aria-hidden="true"></div>
+      <div class="ending-container">
+        <p id="final-message" class="final-message">Even if the stars burn out and galaxies disappear, my love for you will remain — an endless universe with no beginning and no end</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unobtrusive Background Music Control (Rathinamo – Female Version) -->
+  <audio id="bg-music" loop preload="none" aria-hidden="true">
+    <source src="assets/audio/rathinamo-female.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="music-control" role="region" aria-label="Background music control">
+    <span id="music-notice" class="music-notice" role="status" aria-live="polite"></span>
+    <button
+      id="music-toggle"
+      class="music-toggle"
+      type="button"
+      aria-label="Play background music: Rathinamo – Female Version"
+      aria-pressed="false"
+      title="Rathinamo – Female Version"
+    >
+      <svg class="music-icon music-icon--muted" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      <span class="music-bars" aria-hidden="true">
+        <span class="music-bar"></span>
+        <span class="music-bar"></span>
+        <span class="music-bar"></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Modular Vanilla JS Architecture -->
+  <script src="js/ascii-background.js" defer></script>
+  <script src="js/love-heart.js" defer></script>
+  <script src="js/gallery-meadow.js" defer></script>
+  <script src="js/bouquet.js" defer></script>
+  <script src="js/parallax.js" defer></script>
+  <script src="js/animations.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
