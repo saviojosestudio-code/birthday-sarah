@@ -366,8 +366,8 @@
       }
     }
 
-    getDeviceTier(w) {
-      if (w <= 680) return 'mobile';
+    getDeviceTier(w, h) {
+      if (w <= 680 || h <= 500) return 'mobile';
       if (w <= 1024) return 'tablet';
       return 'desktop';
     }
@@ -383,10 +383,10 @@
     }
 
     resizeCanvas() {
-      this.width = window.innerWidth;
-      this.height = window.innerHeight;
-      this.deviceTier = this.getDeviceTier(this.width);
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
+      this.height = Math.max(1, window.innerHeight);
+      this.deviceTier = this.getDeviceTier(this.width, this.height);
+      this.dpr = Math.min(window.devicePixelRatio || 1, this.deviceTier === 'mobile' ? 1.5 : 2);
 
       // Same crisp ASCII sizing formula as bouquet.js
       this.fontSize = clamp(Math.floor(Math.min(this.width / 100, this.height / 85)), 5, 11);
@@ -425,6 +425,7 @@
 
     bindEvents() {
       window.addEventListener('resize', this.handleResize, { passive: true });
+      window.addEventListener('orientationchange', this.handleResize, { passive: true });
       window.addEventListener('mousemove', this.handlePointerMove, { passive: true });
       window.addEventListener('mouseleave', this.handlePointerLeave, { passive: true });
       window.addEventListener('touchmove', this.handleTouchMove, { passive: true });
@@ -434,6 +435,11 @@
     handleResize() {
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => {
+        const nextW = Math.max(1, document.documentElement.clientWidth || window.innerWidth);
+        const nextH = Math.max(1, window.innerHeight);
+        // Avoid rebuilding the sunflower garden on tiny mobile address-bar height shifts
+        if (nextW === this.width && Math.abs(nextH - this.height) < 110) return;
+
         this.resizeCanvas();
         this.buildScene();
         this.render(this.reducedMotion ? 8.0 : this.elapsedTime);
@@ -979,6 +985,7 @@
       this.stop();
       clearTimeout(this.resizeTimer);
       window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('orientationchange', this.handleResize);
       window.removeEventListener('mousemove', this.handlePointerMove);
       window.removeEventListener('mouseleave', this.handlePointerLeave);
       window.removeEventListener('touchmove', this.handleTouchMove);

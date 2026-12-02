@@ -1263,10 +1263,10 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = screen.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const w = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
     const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    dpr = Math.min(window.devicePixelRatio || 1, w <= 680 ? 1.5 : 2);
     viewW = w;
     viewH = h;
     fontSize = clamp(Math.floor(Math.min(w / 100, h / 85)), 5, 11);
@@ -1283,8 +1283,9 @@
 
   function render(S, gardenBouquets, accents, pal) {
     const aspect = cellH / cellW;
-    const isMobile = viewW <= 680;
-    const isTablet = viewW > 680 && viewW <= 1024;
+    const isMobile = viewW <= 680 || viewH <= 500;
+    const isPortrait = viewH > viewW * 1.1;
+    const isTablet = !isMobile && viewW <= 1024;
 
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.fillStyle = '#000';
@@ -1308,27 +1309,28 @@
       const bq = gardenBouquets[i];
       if (bq.spec.desktopOnly) continue;
 
+      const savedNx = bq.spec.nx;
+      const savedScale = bq.spec.scale;
       if (isMobile) {
-        const savedNx = bq.spec.nx;
-        const savedScale = bq.spec.scale;
         bq.spec.nx = bq.spec.mobileNx !== undefined ? bq.spec.mobileNx : savedNx;
-        bq.spec.scale = bq.spec.mobileScale !== undefined ? bq.spec.mobileScale : savedScale * 0.65;
-        drawCompanionBouquet(octx, bq, pal, viewW, viewH, cellW, cellH);
-        bq.spec.nx = savedNx;
-        bq.spec.scale = savedScale;
-      } else {
-        drawCompanionBouquet(octx, bq, pal, viewW, viewH, cellW, cellH);
+        bq.spec.scale = (bq.spec.mobileScale !== undefined ? bq.spec.mobileScale : savedScale * 0.65) * (isPortrait ? 1.15 : 0.92);
+      } else if (isTablet) {
+        bq.spec.scale = savedScale * (isPortrait ? 0.92 : 0.85);
       }
+      drawCompanionBouquet(octx, bq, pal, viewW, viewH, cellW, cellH);
+      bq.spec.nx = savedNx;
+      bq.spec.scale = savedScale;
     }
 
     // 3. Smaller individual flowers & leaves filling lower/side spaces
     drawIndividualFlowers(octx, accents.singles, pal);
 
-    // 4. Preserved Central Focal Bouquet (exact original ASCII lily bouquet + local interactivity)
-    const sx = Math.min(cols / WORLD_W, (rows * aspect) / WORLD_H) * (isMobile ? 0.92 : 0.96);
+    // 4. Preserved Central Focal Bouquet (grounded cleanly at bottom on all aspect ratios)
+    const widthFit = isPortrait ? cols / (WORLD_W * 0.86) : cols / WORLD_W;
+    const sx = Math.min(widthFit, (rows * aspect) / WORLD_H) * (isMobile ? 0.94 : 0.96);
     const sy = sx / aspect;
     const tx = (cols - WORLD_W * sx) / 2;
-    const ty = (rows - WORLD_H * sy) / 2;
+    const ty = Math.max((rows - WORLD_H * sy) * 0.5, rows - WORLD_H * sy * 0.99);
 
     centralInteract.active = true;
     centralInteract.sx = sx;
@@ -1337,8 +1339,8 @@
     centralInteract.ty = ty;
     centralInteract.screenX = (tx + 500 * sx) * cellW;
     centralInteract.screenY = (ty + 520 * sy) * cellH;
-    centralInteract.screenRx = Math.max(110, 320 * sx * cellW);
-    centralInteract.screenRy = Math.max(140, 390 * sy * cellH);
+    centralInteract.screenRx = Math.max(96, 320 * sx * cellW);
+    centralInteract.screenRy = Math.max(120, 390 * sy * cellH);
 
     octx.setTransform(sx, 0, 0, sy, tx, ty);
     octx.globalAlpha = 1;
@@ -1654,10 +1656,22 @@
     interactAtPoint(x, y, pointer.vx, isTap);
   }
 
-  window.addEventListener('resize', () => {
-    resize();
-    if (started) render(S, gardenBouquets, accents, PALETTES[palette]);
-  });
+  let resizeTimer = null;
+  const handleResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const rect = screen.getBoundingClientRect();
+      const nextW = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
+      const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
+      if (nextW === viewW && Math.abs(nextH - viewH) < 110) return;
+
+      resize();
+      if (started) render(S, gardenBouquets, accents, PALETTES[palette]);
+    }, 150);
+  };
+
+  window.addEventListener('resize', handleResize, { passive: true });
+  window.addEventListener('orientationchange', handleResize, { passive: true });
 
   // Mouse hover & gentle brush interaction (never restarts the garden)
   hostSection.addEventListener(

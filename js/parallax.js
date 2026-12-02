@@ -61,6 +61,7 @@
 
       window.addEventListener('scroll', this.handleScroll, { passive: true });
       window.addEventListener('resize', this.handleResize, { passive: true });
+      window.addEventListener('orientationchange', this.handleResize, { passive: true });
       window.addEventListener('load', this.measureSections, { passive: true });
     }
 
@@ -174,6 +175,7 @@
       clearTimeout(this.resizeTimer);
       window.removeEventListener('scroll', this.handleScroll);
       window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('orientationchange', this.handleResize);
       window.removeEventListener('load', this.measureSections);
     }
   }

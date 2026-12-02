@@ -95,14 +95,16 @@
    */
   function buildHeartLayout(ctx, width, height) {
     const rng = createRng(11);
-    const minDim = Math.min(width, height);
-    // Original love.py uses SC=21 in an 800x800 canvas (~2.625% of minDim)
-    const scaleFactor = Math.max(0.52, Math.min(1.22, minDim / 780));
-    const SC = 21 * scaleFactor;
+    // Fit parametric heart cleanly inside BOTH width (32 * SC) and height (~30.4 * SC)
+    // with safe breathing margin on every screen from 320px phones to 4K monitors
+    const maxHalfW = width * 0.45;
+    const maxHalfH = height * 0.43;
+    const SC = Math.max(7.2, Math.min(25, maxHalfW / 16, maxHalfH / 15.2));
+    const scaleFactor = SC / 21;
     const OY = 20 * scaleFactor;
-    const gap = GAP * scaleFactor;
+    const gap = Math.max(3.5, GAP * scaleFactor);
     const lift = LIFT * scaleFactor;
-    const sizes = BASE_SIZES.map((s) => Math.max(7, Math.round(s * scaleFactor * 1.12)));
+    const sizes = BASE_SIZES.map((s) => Math.max(6, Math.round(s * scaleFactor * 1.12)));
 
     // 720-point parametric heart boundary
     const poly = new Array(720);
@@ -330,6 +332,7 @@
       this.resizeCanvas();
       this.rebuildLayout(false);
       window.addEventListener('resize', this.handleResize, { passive: true });
+      window.addEventListener('orientationchange', this.handleResize, { passive: true });
 
       if (this.reducedMotion) {
         this.settleAllImmediately();
@@ -341,9 +344,9 @@
 
     resizeCanvas() {
       const rect = this.canvas.getBoundingClientRect();
-      this.width = Math.max(1, Math.round(rect.width || window.innerWidth));
+      this.width = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
       this.height = Math.max(1, Math.round(rect.height || window.innerHeight));
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, this.width <= 680 ? 1.5 : 2);
 
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
@@ -393,6 +396,14 @@
     handleResize() {
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => {
+        const prevW = this.width;
+        const prevH = this.height;
+        const rect = this.canvas.getBoundingClientRect();
+        const nextW = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
+        const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
+        // Ignore minor mobile browser address-bar height-only jiggles during scroll
+        if (nextW === prevW && Math.abs(nextH - prevH) < 110) return;
+
         this.resizeCanvas();
         this.rebuildLayout(true);
         this.render(performance.now());
@@ -588,6 +599,7 @@
       this.stop();
       clearTimeout(this.resizeTimer);
       window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('orientationchange', this.handleResize);
     }
   }
 

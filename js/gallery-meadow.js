@@ -201,6 +201,7 @@
       this.resizeCanvas();
       this.scene = buildMeadowScene(this.width, this.height, this.deviceTier);
       window.addEventListener('resize', this.handleResize, { passive: true });
+      window.addEventListener('orientationchange', this.handleResize, { passive: true });
 
       if (this.reducedMotion) {
         this.render(2.5);
@@ -209,8 +210,8 @@
       }
     }
 
-    getDeviceTier(w) {
-      if (w <= 680) return 'mobile';
+    getDeviceTier(w, h) {
+      if (w <= 680 || h <= 500) return 'mobile';
       if (w <= 1024) return 'tablet';
       return 'desktop';
     }
@@ -227,10 +228,10 @@
 
     resizeCanvas() {
       const rect = this.canvas.getBoundingClientRect();
-      this.width = Math.max(1, Math.round(rect.width || window.innerWidth));
+      this.width = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
       this.height = Math.max(1, Math.round(rect.height || window.innerHeight));
-      this.deviceTier = this.getDeviceTier(this.width);
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.deviceTier = this.getDeviceTier(this.width, this.height);
+      this.dpr = Math.min(window.devicePixelRatio || 1, this.deviceTier === 'mobile' ? 1.5 : 2);
 
       // Exact site-consistent ASCII grid sizing matching bouquet.js & ascii-background.js
       this.fontSize = clamp(Math.floor(Math.min(this.width / 100, this.height / 85)), 5, 11);
@@ -251,6 +252,11 @@
     handleResize() {
       clearTimeout(this.resizeTimer);
       this.resizeTimer = setTimeout(() => {
+        const rect = this.canvas.getBoundingClientRect();
+        const nextW = Math.max(1, Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth));
+        const nextH = Math.max(1, Math.round(rect.height || window.innerHeight));
+        if (nextW === this.width && Math.abs(nextH - this.height) < 110) return;
+
         this.resizeCanvas();
         this.scene = buildMeadowScene(this.width, this.height, this.deviceTier);
         this.render(this.elapsedTime);
@@ -699,6 +705,7 @@
       this.stop();
       clearTimeout(this.resizeTimer);
       window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('orientationchange', this.handleResize);
     }
   }
 
