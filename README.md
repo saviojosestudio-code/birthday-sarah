@@ -20,7 +20,7 @@ birthday-sarah/
 │   └── main.js                 # Editable message config, app orchestration & music controller
 ├── assets/
 │   ├── images/                 # Replaceable editorial SVG placeholders (add Sarah's photos here)
-│   └── audio/                  # Place rathinamo-female.mp3 here
+│   └── audio/                  # Place tum-se-tum-tak.mp3 here
 └── README.md
 ```
 
@@ -116,19 +116,21 @@ If you omit `layout`, the gallery automatically assigns an editorial asymmetric 
 
 ## How to Add the Background Music
 
-1. Place the audio file for **"Rathinamo – Female Version"** at:
+1. Place the audio file for **"Tum Se Tum Tak – Niyam"** at:
    ```text
-   assets/audio/rathinamo-female.mp3
+   assets/audio/tum-se-tum-tak.mp3
    ```
 2. Reload the page and click the small golden music icon in the bottom-right corner.
-3. Music starts only on visitor interaction (no autoplay with sound), fades in smoothly, and continues uninterrupted across all four sections.
+3. Music starts only on visitor interaction (no autoplay with sound), begins at `00:09`, fades in smoothly, and loops seamlessly across all four sections.
 
 To adjust the playback volume or fade speed, edit `MUSIC_CONFIG` in `js/main.js`:
 ```javascript
 const MUSIC_CONFIG = {
-  title: 'Rathinamo – Female Version',
+  title: 'Tum Se Tum Tak – Niyam',
   targetVolume: 0.55,
-  fadeDurationMs: 650
+  fadeDurationMs: 650,
+  startOffsetSec: 9,
+  loop: true
 };
 ```
 

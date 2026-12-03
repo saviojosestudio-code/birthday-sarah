@@ -55,17 +55,20 @@
   };
 
   /**
-   * Background Music Configuration ("Rathinamo – Female Version")
+   * Background Music Configuration ("Tum Se Tum Tak – Niyam")
    */
   const MUSIC_CONFIG = {
-    title: 'Rathinamo – Female Version',
+    title: 'Tum Se Tum Tak – Niyam',
     targetVolume: 0.55,
-    fadeDurationMs: 650
+    fadeDurationMs: 650,
+    startOffsetSec: 9,
+    loop: true
   };
 
   /**
-   * Manages unobtrusive play/pause toggling with smooth volume fades and
-   * graceful handling when the audio file has not been supplied yet.
+   * Manages background music playback starting at 00:09 with automatic start on
+   * page open, seamless first-interaction unlock if blocked by browser autoplay
+   * policies, smooth volume fades, and seamless looping back to 00:09.
    */
   class MusicController {
     constructor(audioEl, toggleBtn, noticeEl) {
@@ -74,27 +77,120 @@
       this.notice = noticeEl;
 
       this.isPlaying = false;
+      this.hasStarted = false;
+      this.userPaused = false;
+      this.isStarting = false;
+      this.isLoopingTransition = false;
+      this.awaitingUnlock = false;
       this.fadeRaf = null;
       this.noticeTimer = null;
 
       this.handleToggle = this.handleToggle.bind(this);
+      this.handleMetadataLoaded = this.handleMetadataLoaded.bind(this);
+      this.handleTimeUpdate = this.handleTimeUpdate.bind(this);
       this.handleAudioEnded = this.handleAudioEnded.bind(this);
+      this.handleUnlockGesture = this.handleUnlockGesture.bind(this);
 
       if (this.button && this.audio) {
+        // Ensure looping is managed smoothly around startOffsetSec (00:09)
+        this.audio.loop = false;
         this.audio.volume = 0;
         this.button.addEventListener('click', this.handleToggle);
+        this.audio.addEventListener('loadedmetadata', this.handleMetadataLoaded);
+        this.audio.addEventListener('timeupdate', this.handleTimeUpdate);
         this.audio.addEventListener('ended', this.handleAudioEnded);
+
+        if (this.audio.readyState >= 1) {
+          this.handleMetadataLoaded();
+        }
+
+        // Attempt automatic playback right as the website opens
+        this.tryAutoplay();
       }
     }
 
-    showNotice(message) {
+    getStartOffset() {
+      const offset = MUSIC_CONFIG.startOffsetSec || 0;
+      const duration = this.audio ? this.audio.duration : NaN;
+      if (Number.isFinite(duration) && duration > 0 && offset >= duration) {
+        return 0;
+      }
+      return offset;
+    }
+
+    seekToStartOffset() {
+      if (!this.audio) return;
+      const target = this.getStartOffset();
+      try {
+        this.audio.currentTime = target;
+      } catch (_err) {
+        // Browser hasn't loaded metadata yet; loadedmetadata / post-play check will apply it
+      }
+    }
+
+    handleMetadataLoaded() {
+      if (!this.hasStarted && !this.isPlaying) {
+        this.seekToStartOffset();
+        if (!this.userPaused && !this.awaitingUnlock) {
+          this.tryAutoplay();
+        }
+      }
+    }
+
+    showNotice(message, durationMs = 3800) {
       if (!this.notice) return;
       this.notice.textContent = message;
       this.notice.classList.add('is-visible');
       clearTimeout(this.noticeTimer);
-      this.noticeTimer = setTimeout(() => {
-        this.notice.classList.remove('is-visible');
-      }, 3800);
+      if (durationMs > 0) {
+        this.noticeTimer = setTimeout(() => {
+          this.notice.classList.remove('is-visible');
+        }, durationMs);
+      }
+    }
+
+    hideNotice() {
+      if (!this.notice) return;
+      clearTimeout(this.noticeTimer);
+      this.notice.classList.remove('is-visible');
+    }
+
+    bindUnlockListeners() {
+      if (this.awaitingUnlock) return;
+      this.awaitingUnlock = true;
+      window.addEventListener('click', this.handleUnlockGesture, { passive: true });
+      window.addEventListener('touchend', this.handleUnlockGesture, { passive: true });
+      window.addEventListener('keydown', this.handleUnlockGesture, { passive: true });
+    }
+
+    unbindUnlockListeners() {
+      if (!this.awaitingUnlock) return;
+      this.awaitingUnlock = false;
+      window.removeEventListener('click', this.handleUnlockGesture);
+      window.removeEventListener('touchend', this.handleUnlockGesture);
+      window.removeEventListener('keydown', this.handleUnlockGesture);
+    }
+
+    handleUnlockGesture(event) {
+      if (this.userPaused || this.isPlaying || this.isStarting) {
+        return;
+      }
+      // Let the music toggle button handle its own click without double-triggering
+      if (event && event.target && this.button && this.button.contains(event.target)) {
+        this.unbindUnlockListeners();
+        return;
+      }
+      // Pass silent=true so unlock gestures never show an error toast
+      this.startPlayback(true);
+    }
+
+    async tryAutoplay() {
+      if (!this.audio || this.isPlaying || this.isStarting || this.userPaused) return;
+      const started = await this.startPlayback(true);
+      if (!started && !this.userPaused) {
+        this.bindUnlockListeners();
+        this.showNotice('Tap anywhere for music', 6000);
+      }
     }
 
     fadeVolume(from, to, duration, onComplete) {
@@ -133,10 +229,53 @@
       );
     }
 
+    async startPlayback(silentOnError) {
+      if (!this.audio || this.isStarting) return false;
+      this.isStarting = true;
+      try {
+        const startOffset = this.getStartOffset();
+        this.audio.volume = 0;
+
+        // Always begin from 00:09 on first playback or if parked before 00:09
+        if (!this.hasStarted || this.audio.currentTime < startOffset - 0.15) {
+          this.seekToStartOffset();
+        }
+
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          await playPromise;
+        }
+
+        // Guard for browsers that ignore currentTime assignments prior to play()
+        if (!this.hasStarted || this.audio.currentTime < startOffset - 0.25) {
+          this.seekToStartOffset();
+        }
+
+        this.hasStarted = true;
+        this.userPaused = false;
+        this.unbindUnlockListeners();
+        this.hideNotice();
+        this.updateButtonState(true);
+        this.fadeVolume(0, MUSIC_CONFIG.targetVolume, MUSIC_CONFIG.fadeDurationMs);
+        return true;
+      } catch (_err) {
+        this.updateButtonState(false);
+        if (!silentOnError) {
+          this.showNotice('Tap again to play music', 3000);
+        }
+        return false;
+      } finally {
+        this.isStarting = false;
+      }
+    }
+
     async handleToggle() {
       if (!this.audio) return;
 
+      this.unbindUnlockListeners();
+
       if (this.isPlaying) {
+        this.userPaused = true;
         this.updateButtonState(false);
         this.fadeVolume(this.audio.volume, 0, MUSIC_CONFIG.fadeDurationMs * 0.7, () => {
           this.audio.pause();
@@ -144,22 +283,59 @@
         return;
       }
 
+      this.userPaused = false;
+      await this.startPlayback(false);
+    }
+
+    handleTimeUpdate() {
+      if (!this.audio || !this.isPlaying) return;
+      const startOffset = this.getStartOffset();
+
+      // Prevent stray playback before 00:09
+      if (this.audio.currentTime < startOffset - 0.5) {
+        this.seekToStartOffset();
+        return;
+      }
+
+      // Seamless loop back to 00:09 right before track end to avoid end-of-stream gap
+      const duration = this.audio.duration;
+      if (
+        MUSIC_CONFIG.loop &&
+        !this.isLoopingTransition &&
+        Number.isFinite(duration) &&
+        duration > startOffset + 1 &&
+        duration - this.audio.currentTime <= 0.35
+      ) {
+        this.isLoopingTransition = true;
+        this.fadeVolume(this.audio.volume, 0, 180, () => {
+          if (!this.isPlaying) {
+            this.isLoopingTransition = false;
+            return;
+          }
+          this.seekToStartOffset();
+          this.fadeVolume(0, MUSIC_CONFIG.targetVolume, 260, () => {
+            this.isLoopingTransition = false;
+          });
+        });
+      }
+    }
+
+    async handleAudioEnded() {
+      if (!MUSIC_CONFIG.loop || !this.isPlaying) {
+        this.updateButtonState(false);
+        return;
+      }
+
       try {
+        this.isLoopingTransition = false;
         this.audio.volume = 0;
+        this.seekToStartOffset();
         const playPromise = this.audio.play();
         if (playPromise && typeof playPromise.then === 'function') {
           await playPromise;
         }
-        this.updateButtonState(true);
-        this.fadeVolume(0, MUSIC_CONFIG.targetVolume, MUSIC_CONFIG.fadeDurationMs);
+        this.fadeVolume(0, MUSIC_CONFIG.targetVolume, 280);
       } catch (_err) {
-        this.updateButtonState(false);
-        this.showNotice('Add assets/audio/rathinamo-female.mp3 to play Rathinamo');
-      }
-    }
-
-    handleAudioEnded() {
-      if (!this.audio.loop) {
         this.updateButtonState(false);
       }
     }
