@@ -20,27 +20,32 @@
    *   - isSignature: Optional boolean (true for a closing sign-off line).
    */
   const BIRTHDAY_CONTENT = {
-    heroGreeting: 'You make the world a little brighter. Happy Birthday, Sarah!',
+    heroGreeting: 'A Thousand Little Reasons to Celebrate You\nTo My Dearest സുന്ദരീ',
 
     mainMessage: [
       {
-        text: 'I may not always find the right words to express how much you mean to me, but I hope you know how special you are.',
-        highlights: ['how special you are']
+        text: 'Sometimes, I wish I could find the perfect words to tell you how much you mean to me. But perhaps some feelings are simply too beautiful to be expressed in words. All I hope is that you know how truly special you are to me.',
+        highlights: ['how truly special you are to me']
       },
       {
-        text: "Your smile, your laughter, and all the little things that make you who you are bring so much happiness. I'm truly grateful to have you in my life.",
-        highlights: ['truly grateful']
+        text: 'There is something about you that I hold close to my heart — the way you treat me, the warmth in your smile, your laughter, your innocence, and all those little things that make you who you are. You may never realise how much joy even the smallest moments with you bring into my life, but they mean more to me than I can ever explain.',
+        highlights: ['hold close to my heart', 'mean more to me than I can ever explain']
       },
       {
-        text: 'I hope this year brings you endless happiness, beautiful memories, and everything your heart wishes for. Never stop dreaming, and never lose that beautiful smile.',
-        highlights: ['endless happiness', 'beautiful smile']
+        text: "What I admire most is the beautiful soul behind that charming smile. Your kindness, your gentle heart, and the goodness you carry remind me that even in a world that isn't always kind, there are still people worth believing in. Somehow, you bring a beautiful balance to my life. You make the difficult days feel lighter and the ordinary moments feel special. You bring a little more goodness into my world just by being yourself.",
+        highlights: ['beautiful soul behind that charming smile', 'just by being yourself']
       },
       {
-        text: 'Happy Birthday!',
-        highlights: ['Happy Birthday!']
+        text: 'You inspire me in ways you may never know. There is so much I wish to learn from you — your kindness, your way of seeing things, and the beautiful way you treat the people around you. Knowing you makes me want to grow, learn, and become a better person.',
+        highlights: ['inspire me in ways you may never know', 'become a better person']
       },
       {
-        text: "The world is a little brighter with you in it, and I'm glad to have you in my life.",
+        text: 'My only wish is that life is always gentle with you. May it bring you all the happiness your heart can hold, countless reasons to smile, beautiful memories, and dreams that find their way into reality. And whatever life brings, I hope you never lose that innocence, kindness, and light that make you so wonderfully you.',
+        highlights: ['life is always gentle with you', 'wonderfully you']
+      },
+      {
+        text: 'Keep being the person you are, Sundari. If there is one thing I hope you never forget, it is that your presence makes this world, and my little corner of it, a much more beautiful place.',
+        highlights: ['Sundari', 'much more beautiful place'],
         isSignature: true
       }
     ],

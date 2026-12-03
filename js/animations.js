@@ -86,39 +86,69 @@
       const exactText =
         this.content.heroGreeting ||
         this.greetingEl.getAttribute('data-greeting') ||
-        'You make the world a little brighter. Happy Birthday, Sarah!';
+        'A Thousand Little Reasons to Celebrate You\nTo My Dearest സുന്ദരീ';
 
-      this.greetingEl.setAttribute('aria-label', exactText);
+      this.greetingEl.setAttribute('aria-label', exactText.replace(/\n/g, ' — '));
       this.greetingEl.textContent = '';
 
-      const highlightWords = new Set(['brighter.', 'sarah!']);
-      const words = exactText.split(' ');
+      const highlightTokens = new Set(['celebrate', 'favourite', 'brighter.', 'sarah!', 'സുന്ദരീ']);
+      const complexScriptRe = /[\u0900-\u0DFF]/;
+      const lines = exactText.split('\n');
       const charSpans = [];
 
       const visualWrapper = document.createElement('span');
       visualWrapper.setAttribute('aria-hidden', 'true');
 
-      words.forEach((word, wordIdx) => {
-        const wordSpan = document.createElement('span');
-        wordSpan.className = 'hero-word';
-        if (highlightWords.has(word.toLowerCase())) {
-          wordSpan.classList.add('hero-word--highlight');
-        }
+      lines.forEach((line, lineIdx) => {
+        const words = line.trim().split(/\s+/).filter(Boolean);
 
-        for (let i = 0; i < word.length; i++) {
-          const charSpan = document.createElement('span');
-          charSpan.className = 'hero-char';
-          charSpan.textContent = word[i];
-          if (this.reducedMotion) {
-            charSpan.classList.add('is-revealed');
+        words.forEach((word, wordIdx) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'hero-word';
+
+          // Split Latin and complex-script (e.g. Malayalam) runs so conjuncts/vowel signs stay intact
+          const segments = word.split(/([\u0900-\u0DFF]+)/).filter(Boolean);
+          segments.forEach((seg) => {
+            const isHighlight = highlightTokens.has(seg.toLowerCase()) || highlightTokens.has(word.toLowerCase());
+            const host = isHighlight ? document.createElement('span') : wordSpan;
+            if (isHighlight) {
+              host.className = 'hero-word--highlight';
+              wordSpan.appendChild(host);
+            }
+
+            if (complexScriptRe.test(seg)) {
+              // Keep Malayalam word intact in one span so ligatures (ന്ദ, ു, ീ) shape properly
+              const unitSpan = document.createElement('span');
+              unitSpan.className = 'hero-char hero-char--script';
+              unitSpan.setAttribute('lang', 'ml');
+              unitSpan.textContent = seg;
+              if (this.reducedMotion) {
+                unitSpan.classList.add('is-revealed');
+              }
+              host.appendChild(unitSpan);
+              charSpans.push({ el: unitSpan, ch: seg });
+            } else {
+              for (let i = 0; i < seg.length; i++) {
+                const charSpan = document.createElement('span');
+                charSpan.className = 'hero-char';
+                charSpan.textContent = seg[i];
+                if (this.reducedMotion) {
+                  charSpan.classList.add('is-revealed');
+                }
+                host.appendChild(charSpan);
+                charSpans.push({ el: charSpan, ch: seg[i] });
+              }
+            }
+          });
+
+          visualWrapper.appendChild(wordSpan);
+          if (wordIdx < words.length - 1) {
+            visualWrapper.appendChild(document.createTextNode(' '));
           }
-          wordSpan.appendChild(charSpan);
-          charSpans.push({ el: charSpan, ch: word[i] });
-        }
+        });
 
-        visualWrapper.appendChild(wordSpan);
-        if (wordIdx < words.length - 1) {
-          visualWrapper.appendChild(document.createTextNode(' '));
+        if (lineIdx < lines.length - 1) {
+          visualWrapper.appendChild(document.createElement('br'));
         }
       });
 
