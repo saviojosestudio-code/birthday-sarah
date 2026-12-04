@@ -22,6 +22,27 @@
   const BIRTHDAY_CONTENT = {
     heroGreeting: 'A Thousand Little Reasons to Celebrate You\nTo My Dearest സുന്ദരീ',
 
+    heroRotatingWord: {
+      target: 'സുന്ദരീ',
+      intervalMs: 3400,
+      words: [
+        { text: 'സുന്ദരീ', lang: 'ml', label: 'Malayalam', script: true },
+        { text: 'Beautiful', lang: 'en', label: 'English' },
+        { text: 'Belle', lang: 'fr', label: 'French' },
+        { text: 'Hermosa', lang: 'es', label: 'Spanish' },
+        { text: 'جميلة', lang: 'ar', label: 'Arabic', dir: 'rtl', script: true },
+        { text: '美しい', lang: 'ja', label: 'Japanese', script: true },
+        { text: '아름다운', lang: 'ko', label: 'Korean', script: true },
+        { text: 'Bella', lang: 'it', label: 'Italian' },
+        { text: 'Schöne', lang: 'de', label: 'German' },
+        { text: 'सुंदरी', lang: 'hi', label: 'Hindi', script: true },
+        { text: 'Linda', lang: 'pt', label: 'Portuguese' },
+        { text: 'Όμορφη', lang: 'el', label: 'Greek', script: true },
+        { text: 'Красивая', lang: 'ru', label: 'Russian', script: true },
+        { text: 'Güzel', lang: 'tr', label: 'Turkish' }
+      ]
+    },
+
     mainMessage: [
       {
         text: 'Sometimes, I wish I could find the perfect words to tell you how much you mean to me. But perhaps some feelings are simply too beautiful to be expressed in words. All I hope is that you know how truly special you are to me.',
@@ -438,6 +459,9 @@
       }
       if (galleryBg) {
         galleryBg.setPaused(document.hidden);
+      }
+      if (animations && typeof animations.setPaused === 'function') {
+        animations.setPaused(document.hidden);
       }
     });
 

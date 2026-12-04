@@ -69,6 +69,20 @@
 
       this.observers = [];
       this.timers = [];
+
+      this.rotatorEl = null;
+      this.rotatorMeasureEl = null;
+      this.rotatorActiveEl = null;
+      this.rotatorWords = [];
+      this.rotatorIndex = 0;
+      this.rotatorIntervalMs = 3400;
+      this.rotatorTimer = null;
+      this.rotatorCleanupTimers = new Set();
+      this.rotatorReady = false;
+      this.isPaused = false;
+      this.resizeRaf = null;
+
+      this.handleResize = this.handleResize.bind(this);
     }
 
     init() {
@@ -92,6 +106,23 @@
       this.greetingEl.textContent = '';
 
       const highlightTokens = new Set(['celebrate', 'favourite', 'brighter.', 'sarah!', 'സുന്ദരീ']);
+      const rotatingConfig = this.content.heroRotatingWord || null;
+      const rotatingTarget =
+        rotatingConfig && typeof rotatingConfig.target === 'string'
+          ? rotatingConfig.target
+          : 'സുന്ദരീ';
+      const rotatingWords =
+        rotatingConfig && Array.isArray(rotatingConfig.words) && rotatingConfig.words.length > 0
+          ? rotatingConfig.words
+          : [{ text: rotatingTarget, lang: 'ml', label: 'Malayalam', script: true }];
+
+      this.rotatorWords = rotatingWords;
+      this.rotatorIndex = 0;
+      this.rotatorIntervalMs =
+        rotatingConfig && Number.isFinite(rotatingConfig.intervalMs)
+          ? Math.max(2000, rotatingConfig.intervalMs)
+          : 3400;
+
       const complexScriptRe = /[\u0900-\u0DFF]/;
       const lines = exactText.split('\n');
       const charSpans = [];
@@ -99,7 +130,9 @@
       const visualWrapper = document.createElement('span');
       visualWrapper.setAttribute('aria-hidden', 'true');
 
-      lines.forEach((line, lineIdx) => {
+      lines.forEach((line) => {
+        const lineSpan = document.createElement('span');
+        lineSpan.className = 'hero-line';
         const words = line.trim().split(/\s+/).filter(Boolean);
 
         words.forEach((word, wordIdx) => {
@@ -116,7 +149,34 @@
               wordSpan.appendChild(host);
             }
 
-            if (complexScriptRe.test(seg)) {
+            if (seg === rotatingTarget && this.rotatorWords.length > 1 && !this.rotatorEl) {
+              const rotator = document.createElement('span');
+              rotator.className = 'hero-rotator';
+
+              const strut = document.createElement('span');
+              strut.className = 'hero-rotator__strut';
+              strut.setAttribute('aria-hidden', 'true');
+              strut.textContent = '\u200B';
+              rotator.appendChild(strut);
+
+              const measureEl = document.createElement('span');
+              measureEl.className = 'hero-rotator__measure';
+              measureEl.setAttribute('aria-hidden', 'true');
+              rotator.appendChild(measureEl);
+
+              const firstWord = this.rotatorWords[0];
+              const initialItem = this.createRotatorItemElement(firstWord, true);
+              if (this.reducedMotion) {
+                initialItem.classList.add('is-revealed');
+              }
+              rotator.appendChild(initialItem);
+
+              host.appendChild(rotator);
+              this.rotatorEl = rotator;
+              this.rotatorMeasureEl = measureEl;
+              this.rotatorActiveEl = initialItem;
+              charSpans.push({ el: initialItem, ch: seg });
+            } else if (complexScriptRe.test(seg)) {
               // Keep Malayalam word intact in one span so ligatures (ന്ദ, ു, ീ) shape properly
               const unitSpan = document.createElement('span');
               unitSpan.className = 'hero-char hero-char--script';
@@ -141,18 +201,25 @@
             }
           });
 
-          visualWrapper.appendChild(wordSpan);
+          lineSpan.appendChild(wordSpan);
           if (wordIdx < words.length - 1) {
-            visualWrapper.appendChild(document.createTextNode(' '));
+            lineSpan.appendChild(document.createTextNode(' '));
           }
         });
 
-        if (lineIdx < lines.length - 1) {
-          visualWrapper.appendChild(document.createElement('br'));
-        }
+        visualWrapper.appendChild(lineSpan);
       });
 
       this.greetingEl.appendChild(visualWrapper);
+
+      if (this.rotatorEl) {
+        this.syncRotatorWidth(false);
+        window.addEventListener('resize', this.handleResize, { passive: true });
+        window.addEventListener('orientationchange', this.handleResize, { passive: true });
+        if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+          document.fonts.ready.then(() => this.syncRotatorWidth(false));
+        }
+      }
 
       if (this.reducedMotion) {
         if (this.scrollIndicatorEl) {
@@ -184,6 +251,172 @@
           this.scrollIndicatorEl.classList.add('is-visible');
         }, delay + 320);
         this.timers.push(indicatorTimer);
+      }
+
+      // Begin the multilingual rotation gently after the initial greeting settles
+      if (this.rotatorEl && this.rotatorWords.length > 1) {
+        const startRotatorTimer = setTimeout(() => {
+          this.rotatorReady = true;
+          this.syncRotatorWidth(false);
+          if (!this.reducedMotion && !this.isPaused) {
+            this.scheduleNextRotation();
+          }
+        }, delay + 1000);
+        this.timers.push(startRotatorTimer);
+      }
+    }
+
+    /**
+     * Creates a single styled span for a word in the multilingual hero rotator.
+     */
+    createRotatorItemElement(wordEntry, isInitial) {
+      const span = document.createElement('span');
+      const classes = ['hero-rotator__item'];
+      if (isInitial) {
+        classes.push('hero-char');
+      } else {
+        classes.push('hero-rotator__item--enter');
+      }
+      if (wordEntry.script) {
+        classes.push('hero-char--script');
+      }
+      span.className = classes.join(' ');
+      if (wordEntry.lang) {
+        span.setAttribute('lang', wordEntry.lang);
+      }
+      if (wordEntry.dir) {
+        span.setAttribute('dir', wordEntry.dir);
+      }
+      span.textContent = wordEntry.text;
+      return span;
+    }
+
+    /**
+     * Measures the exact rendered pixel width of a translated word using an
+     * off-flow sibling mirror with identical typography.
+     */
+    measureRotatorWordWidth(wordEntry) {
+      if (!this.rotatorMeasureEl || !wordEntry) return 0;
+      this.rotatorMeasureEl.classList.toggle('hero-char--script', Boolean(wordEntry.script));
+      if (wordEntry.lang) {
+        this.rotatorMeasureEl.setAttribute('lang', wordEntry.lang);
+      } else {
+        this.rotatorMeasureEl.removeAttribute('lang');
+      }
+      this.rotatorMeasureEl.setAttribute('dir', wordEntry.dir || 'ltr');
+      this.rotatorMeasureEl.textContent = wordEntry.text;
+
+      const rect = this.rotatorMeasureEl.getBoundingClientRect();
+      return rect && rect.width > 0 ? Math.ceil(rect.width) + 2 : 0;
+    }
+
+    /**
+     * Synchronizes the rotator container width to the currently active word.
+     */
+    syncRotatorWidth(animate) {
+      if (!this.rotatorEl || !this.rotatorWords.length) return;
+      const currentWord = this.rotatorWords[this.rotatorIndex];
+      const measured = this.measureRotatorWordWidth(currentWord);
+      if (measured <= 0) return;
+
+      if (!animate) {
+        this.rotatorEl.classList.add('is-measuring');
+        this.rotatorEl.style.width = `${measured}px`;
+        void this.rotatorEl.offsetWidth;
+        this.rotatorEl.classList.remove('is-measuring');
+      } else {
+        this.rotatorEl.style.width = `${measured}px`;
+      }
+    }
+
+    handleResize() {
+      if (!this.rotatorEl) return;
+      if (this.resizeRaf !== null) {
+        cancelAnimationFrame(this.resizeRaf);
+      }
+      this.resizeRaf = requestAnimationFrame(() => {
+        this.resizeRaf = null;
+        this.syncRotatorWidth(false);
+      });
+    }
+
+    scheduleNextRotation() {
+      this.stopRotationTimer();
+      if (this.reducedMotion || this.isPaused || !this.rotatorEl || this.rotatorWords.length < 2) {
+        return;
+      }
+      this.rotatorTimer = setTimeout(() => {
+        this.rotatorTimer = null;
+        this.advanceRotatingWord();
+      }, this.rotatorIntervalMs);
+    }
+
+    stopRotationTimer() {
+      if (this.rotatorTimer !== null) {
+        clearTimeout(this.rotatorTimer);
+        this.rotatorTimer = null;
+      }
+    }
+
+    /**
+     * Cross-fades and softly glides from the active language to the next
+     * translation of "Beautiful", smoothly interpolating the slot width.
+     */
+    advanceRotatingWord() {
+      if (this.reducedMotion || this.isPaused || !this.rotatorEl || this.rotatorWords.length < 2) {
+        return;
+      }
+
+      const nextIndex = (this.rotatorIndex + 1) % this.rotatorWords.length;
+      const nextWord = this.rotatorWords[nextIndex];
+      const outgoingEl = this.rotatorActiveEl;
+
+      const incomingEl = this.createRotatorItemElement(nextWord, false);
+      this.rotatorEl.appendChild(incomingEl);
+
+      // Update index and smoothly interpolate container width to incoming word
+      this.rotatorIndex = nextIndex;
+      this.rotatorActiveEl = incomingEl;
+      this.syncRotatorWidth(true);
+
+      // Dissolve outgoing word upward with gentle blur
+      if (outgoingEl) {
+        outgoingEl.classList.remove('hero-char', 'hero-rotator__item--active', 'is-revealed');
+        outgoingEl.classList.add('hero-rotator__item--exit');
+      }
+
+      // Bloom incoming word softly after a brief breath so strokes don't clash
+      const enterTimer = setTimeout(() => {
+        this.rotatorCleanupTimers.delete(enterTimer);
+        if (!incomingEl.parentNode) return;
+        // Force style flush before transitioning from --enter to --active
+        void incomingEl.offsetWidth;
+        incomingEl.classList.remove('hero-rotator__item--enter');
+        incomingEl.classList.add('hero-rotator__item--active');
+      }, 95);
+      this.rotatorCleanupTimers.add(enterTimer);
+
+      // Remove outgoing node once exit transition completes
+      if (outgoingEl) {
+        const removeTimer = setTimeout(() => {
+          this.rotatorCleanupTimers.delete(removeTimer);
+          if (outgoingEl.parentNode === this.rotatorEl) {
+            this.rotatorEl.removeChild(outgoingEl);
+          }
+        }, 950);
+        this.rotatorCleanupTimers.add(removeTimer);
+      }
+
+      this.scheduleNextRotation();
+    }
+
+    setPaused(paused) {
+      this.isPaused = Boolean(paused);
+      if (this.isPaused) {
+        this.stopRotationTimer();
+      } else if (this.rotatorReady && !this.reducedMotion) {
+        this.syncRotatorWidth(false);
+        this.scheduleNextRotation();
       }
     }
 
@@ -315,10 +548,32 @@
 
     setReducedMotion(isReduced) {
       this.reducedMotion = Boolean(isReduced);
-      if (!this.reducedMotion) return;
+      if (!this.reducedMotion) {
+        if (this.rotatorReady && !this.isPaused) {
+          this.scheduleNextRotation();
+        }
+        return;
+      }
+
+      this.stopRotationTimer();
+      this.rotatorCleanupTimers.forEach((id) => clearTimeout(id));
+      this.rotatorCleanupTimers.clear();
 
       this.timers.forEach((id) => clearTimeout(id));
       this.timers = [];
+
+      // Restore the signature Malayalam word statically when reduced motion is active
+      if (this.rotatorEl && this.rotatorWords.length > 0) {
+        this.rotatorEl
+          .querySelectorAll('.hero-rotator__item')
+          .forEach((node) => node.remove());
+        this.rotatorIndex = 0;
+        const staticEl = this.createRotatorItemElement(this.rotatorWords[0], true);
+        staticEl.classList.add('is-revealed');
+        this.rotatorEl.appendChild(staticEl);
+        this.rotatorActiveEl = staticEl;
+        this.syncRotatorWidth(false);
+      }
 
       document
         .querySelectorAll('.hero-char')
@@ -334,6 +589,15 @@
     }
 
     destroy() {
+      this.stopRotationTimer();
+      this.rotatorCleanupTimers.forEach((id) => clearTimeout(id));
+      this.rotatorCleanupTimers.clear();
+      if (this.resizeRaf !== null) {
+        cancelAnimationFrame(this.resizeRaf);
+        this.resizeRaf = null;
+      }
+      window.removeEventListener('resize', this.handleResize);
+      window.removeEventListener('orientationchange', this.handleResize);
       this.timers.forEach((id) => clearTimeout(id));
       this.timers = [];
       this.observers.forEach((obs) => obs.disconnect());

@@ -230,12 +230,18 @@ a:focus-visible {
 }
 
 /* Letter-by-letter animation tokens created by animations.js */
+.hero-line {
+  display: block;
+}
+
 .hero-word {
   display: inline-block;
   white-space: nowrap;
 }
 
-.hero-word--highlight .hero-char {
+.hero-word--highlight .hero-char,
+.hero-word--highlight .hero-rotator__item,
+.hero-word--highlight .hero-rotator__measure {
   color: var(--hero-accent);
   font-weight: 500;
   text-shadow:
@@ -264,6 +270,72 @@ a:focus-visible {
 .hero-char--script {
   letter-spacing: 0;
   font-feature-settings: normal;
+}
+
+/* Multilingual rotating "Beautiful" slot preserving baseline & centered alignment */
+.hero-rotator {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap;
+  overflow: visible;
+  text-align: left;
+  transition: width 0.78s var(--ease-cinematic);
+}
+
+.hero-rotator.is-measuring {
+  transition: none !important;
+}
+
+.hero-rotator__strut {
+  display: inline;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hero-rotator__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
+  unicode-bidi: isolate;
+}
+
+.hero-rotator__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  white-space: nowrap;
+  line-height: inherit;
+  unicode-bidi: isolate;
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 0.76s var(--ease-cinematic),
+    transform 0.84s var(--ease-cinematic),
+    filter 0.76s var(--ease-cinematic);
+}
+
+.hero-rotator__item--enter {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  filter: blur(5px);
+}
+
+.hero-rotator__item--active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.hero-rotator__item--exit {
+  opacity: 0;
+  transform: translateY(-9px) scale(0.985);
+  filter: blur(5px);
+  pointer-events: none;
 }
 
 /* Subtle Animated Scroll Indicator */
@@ -1157,6 +1229,8 @@ a:focus-visible {
   }
 
   .hero-char,
+  .hero-rotator,
+  .hero-rotator__item,
   .letter-line,
   .gallery-item,
   .final-message,
