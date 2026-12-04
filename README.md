@@ -20,7 +20,7 @@ birthday-sarah/
 │   └── main.js                 # Editable message config, app orchestration & music controller
 ├── assets/
 │   ├── images/                 # Replaceable editorial SVG placeholders (add Sarah's photos here)
-│   └── audio/                  # Place tum-se-tum-tak.mp3 here
+│   └── audio/                  # Place khat.mp3 here
 └── README.md
 ```
 
@@ -116,20 +116,20 @@ If you omit `layout`, the gallery automatically assigns an editorial asymmetric 
 
 ## How to Add the Background Music
 
-1. Place the audio file for **"Tum Se Tum Tak – Niyam"** at:
+1. Place the audio file for **"Khat – Song by Navjot Ahuja"** at:
    ```text
-   assets/audio/tum-se-tum-tak.mp3
+   assets/audio/khat.mp3
    ```
-2. Reload the page and click the small golden music icon in the bottom-right corner.
-3. Music starts only on visitor interaction (no autoplay with sound), begins at `00:09`, fades in smoothly, and loops seamlessly across all four sections.
+2. Reload the page and use the music player in the bottom-right corner (`Khat` — `Song by Navjot Ahuja`).
+3. Music fades in smoothly and loops seamlessly across all four sections.
 
 To adjust the playback volume or fade speed, edit `MUSIC_CONFIG` in `js/main.js`:
 ```javascript
 const MUSIC_CONFIG = {
-  title: 'Tum Se Tum Tak – Niyam',
+  title: 'Khat – Song by Navjot Ahuja',
   targetVolume: 0.55,
   fadeDurationMs: 650,
-  startOffsetSec: 9,
+  startOffsetSec: 0,
   loop: true
 };
 ```

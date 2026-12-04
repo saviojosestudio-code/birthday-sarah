@@ -770,20 +770,21 @@ a:focus-visible {
   bottom: max(clamp(0.85rem, 3vw, 2rem), env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
   max-width: calc(100vw - 1.7rem);
 }
 
 .music-notice {
   font-family: var(--font-primary);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   letter-spacing: 0.01em;
   color: var(--text-primary);
   background: rgba(0, 0, 0, 0.88);
   border: 1px solid var(--gold-hairline);
   border-radius: 999px;
-  padding: 0.45rem 0.9rem;
+  padding: 0.4rem 0.85rem;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
@@ -792,7 +793,7 @@ a:focus-visible {
   transition:
     opacity 0.4s var(--ease-gentle),
     transform 0.4s var(--ease-gentle);
-  max-width: min(280px, 68vw);
+  max-width: min(280px, calc(100vw - 2rem));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -805,17 +806,18 @@ a:focus-visible {
 
 .music-toggle {
   position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.44rem 0.95rem 0.44rem 0.5rem;
+  border-radius: 999px;
   color: var(--gold-champagne);
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.72);
   border: 1px solid rgba(232, 207, 160, 0.28);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  max-width: min(260px, calc(100vw - 1.7rem));
   transition:
     border-color 0.35s var(--ease-gentle),
     background-color 0.35s var(--ease-gentle),
@@ -823,9 +825,51 @@ a:focus-visible {
     box-shadow 0.35s var(--ease-gentle);
 }
 
+.music-toggle__icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(232, 207, 160, 0.08);
+  border: 1px solid rgba(232, 207, 160, 0.2);
+}
+
+.music-toggle__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+  line-height: 1.24;
+}
+
+.music-toggle__title {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--hero-text);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.music-toggle__artist {
+  font-size: 0.64rem;
+  font-weight: 400;
+  color: var(--gold-champagne-soft);
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
 .music-toggle:hover {
   border-color: rgba(248, 221, 148, 0.65);
-  background: rgba(14, 14, 14, 0.82);
+  background: rgba(14, 14, 14, 0.88);
   transform: translateY(-1px);
   box-shadow: 0 0 20px rgba(234, 179, 38, 0.22);
 }
@@ -989,13 +1033,27 @@ a:focus-visible {
   }
 
   .music-toggle {
-    width: 42px;
-    height: 42px;
+    padding: 0.38rem 0.78rem 0.38rem 0.42rem;
+    gap: 0.52rem;
+  }
+
+  .music-toggle__icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .music-toggle__title {
+    font-size: 0.72rem;
+  }
+
+  .music-toggle__artist {
+    font-size: 0.59rem;
   }
 
   .music-notice {
-    font-size: 0.72rem;
-    max-width: calc(100vw - 5.2rem);
+    font-size: 0.7rem;
+    max-width: calc(100vw - 2rem);
   }
 }
 

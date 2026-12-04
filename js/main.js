@@ -60,20 +60,20 @@
   };
 
   /**
-   * Background Music Configuration ("Tum Se Tum Tak – Niyam")
+   * Background Music Configuration ("Khat – Song by Navjot Ahuja")
    */
   const MUSIC_CONFIG = {
-    title: 'Tum Se Tum Tak – Niyam',
+    title: 'Khat – Song by Navjot Ahuja',
     targetVolume: 0.55,
     fadeDurationMs: 650,
-    startOffsetSec: 9,
+    startOffsetSec: 0,
     loop: true
   };
 
   /**
-   * Manages background music playback starting at 00:09 with automatic start on
-   * page open, seamless first-interaction unlock if blocked by browser autoplay
-   * policies, smooth volume fades, and seamless looping back to 00:09.
+   * Manages background music playback from the configured start offset with
+   * automatic start on page open, seamless first-interaction unlock if blocked
+   * by browser autoplay policies, smooth volume fades, and seamless looping.
    */
   class MusicController {
     constructor(audioEl, toggleBtn, noticeEl) {
@@ -97,7 +97,7 @@
       this.handleUnlockGesture = this.handleUnlockGesture.bind(this);
 
       if (this.button && this.audio) {
-        // Ensure looping is managed smoothly around startOffsetSec (00:09)
+        // Ensure looping is managed smoothly around startOffsetSec
         this.audio.loop = false;
         this.audio.volume = 0;
         this.button.addEventListener('click', this.handleToggle);
@@ -241,7 +241,7 @@
         const startOffset = this.getStartOffset();
         this.audio.volume = 0;
 
-        // Always begin from 00:09 on first playback or if parked before 00:09
+        // Always begin from startOffset on first playback or if parked before it
         if (!this.hasStarted || this.audio.currentTime < startOffset - 0.15) {
           this.seekToStartOffset();
         }
@@ -296,13 +296,13 @@
       if (!this.audio || !this.isPlaying) return;
       const startOffset = this.getStartOffset();
 
-      // Prevent stray playback before 00:09
+      // Prevent stray playback before startOffset
       if (this.audio.currentTime < startOffset - 0.5) {
         this.seekToStartOffset();
         return;
       }
 
-      // Seamless loop back to 00:09 right before track end to avoid end-of-stream gap
+      // Seamless loop back to startOffset right before track end to avoid end-of-stream gap
       const duration = this.audio.duration;
       if (
         MUSIC_CONFIG.loop &&
