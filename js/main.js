@@ -442,6 +442,11 @@
       requestAnimationFrame(() => parallax.measureSections());
     }
 
+    // Custom Stardust Cursor (desktop fine-pointer only)
+    const cursor = global.MagicalCursor
+      ? new global.MagicalCursor({ reducedMotion: isReducedMotion })
+      : null;
+
     // Background Music Integration
     const music = new MusicController(
       document.getElementById('bg-music'),
@@ -463,6 +468,9 @@
       if (animations && typeof animations.setPaused === 'function') {
         animations.setPaused(document.hidden);
       }
+      if (cursor) {
+        cursor.setPaused(document.hidden);
+      }
     });
 
     // React dynamically if the visitor toggles OS reduced-motion preference
@@ -474,6 +482,7 @@
       if (parallax) parallax.setReducedMotion(isReducedMotion);
       if (animations) animations.setReducedMotion(isReducedMotion);
       if (gallery) gallery.setReducedMotion(isReducedMotion);
+      if (cursor) cursor.setReducedMotion(isReducedMotion);
     };
 
     if (typeof reducedMotionQuery.addEventListener === 'function') {
@@ -491,6 +500,7 @@
       parallax,
       animations,
       gallery,
+      cursor,
       music
     };
   }

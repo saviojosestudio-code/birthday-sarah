@@ -995,6 +995,150 @@ a:focus-visible {
 }
 
 /* ==========================================================================
+   Custom Stardust Cursor (Desktop Fine-Pointer Only)
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+.magic-cursor {
+  --cursor-accent: #ffd86b;
+  --cursor-glow: rgba(255, 214, 102, 0.55);
+  --cursor-ring: rgba(248, 221, 148, 0.52);
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-gentle);
+}
+
+.magic-cursor.is-visible {
+  opacity: 1;
+}
+
+.magic-cursor__trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.magic-cursor__dot,
+.magic-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.magic-cursor__dot::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cursor-accent);
+  box-shadow:
+    0 0 8px var(--cursor-glow),
+    0 0 2px rgba(255, 255, 255, 0.92);
+  transition:
+    transform 0.24s var(--ease-cinematic),
+    background-color 0.45s var(--ease-gentle),
+    box-shadow 0.45s var(--ease-gentle);
+}
+
+.magic-cursor__ring::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--cursor-ring);
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 148, 0.08) 0%,
+    rgba(255, 226, 148, 0) 70%
+  );
+  box-shadow: 0 0 16px rgba(255, 214, 102, 0.14);
+  transition:
+    transform 0.32s var(--ease-cinematic),
+    border-color 0.4s var(--ease-gentle),
+    background-color 0.32s var(--ease-gentle),
+    box-shadow 0.4s var(--ease-gentle);
+}
+
+.magic-cursor.is-hovering .magic-cursor__ring::before {
+  transform: scale(1.48);
+  border-color: var(--cursor-accent);
+  background-color: rgba(255, 216, 107, 0.08);
+  box-shadow:
+    0 0 22px var(--cursor-glow),
+    inset 0 0 10px rgba(255, 232, 168, 0.12);
+}
+
+.magic-cursor.is-hovering .magic-cursor__dot::before {
+  transform: scale(1.35);
+}
+
+.magic-cursor.is-pressed .magic-cursor__ring::before {
+  transform: scale(0.78);
+  border-color: var(--cursor-accent);
+  box-shadow: 0 0 24px var(--cursor-glow);
+}
+
+.magic-cursor.is-pressed .magic-cursor__dot::before {
+  transform: scale(0.8);
+}
+
+.magic-cursor__sparkle {
+  position: fixed;
+  pointer-events: none;
+  font-family: var(--font-primary);
+  line-height: 1;
+  color: var(--cursor-accent);
+  text-shadow: 0 0 9px var(--cursor-glow);
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+  animation: cursorSparkleFloat 0.76s var(--ease-cinematic) forwards;
+}
+
+.magic-cursor__sparkle--burst {
+  animation-duration: 0.68s;
+}
+
+@keyframes cursorSparkleFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  20% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, 0px)), calc(-50% + var(--drift-y, -12px))) scale(0.35);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .magic-cursor {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
    Responsive Breakpoints – Tablet & Mobile
    ========================================================================== */
 
